@@ -217,3 +217,101 @@ The \texttt{rtl\_jk\_ff} element implements the versatile JK flip-flop. Designed
 			}
 	\end{tikzpicture}
 \end{RTLexample}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily Clock Position}
+
+\subsubsection{\sffamily Description}
+By default the clock marker of a clocked element sits on its left side. The \texttt{rtl\_clock} key moves it to the bottom edge, which keeps the clock wire away from the data inputs. It works with \texttt{rtl\_dff}, \texttt{rtl\_dff\_inv}, \texttt{rtl\_jk\_ff} and \texttt{rtl\_reg\_clk} and must be given after the element style.
+
+\subsubsection{\sffamily Attributes}
+\begin{center}
+	\begin{tabular}{lp{8cm}}
+		\toprule
+		\textbf{Attribute}            & \textbf{Effect}                                                                                   \\
+		\midrule
+		\texttt{rtl\_clock=left}      & Keeps the clock marker on the left side (the default of every element).                           \\
+		\texttt{rtl\_clock=bottom}    & Moves the clock marker to the middle of the bottom edge. The element becomes at least 1.6cm wide. \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+\subsubsection{\sffamily Anchors}
+\begin{itemize}
+	\item \textbf{Custom Anchors}: \texttt{-CLK} follows the marker, so the wiring code does not change.
+\end{itemize}
+
+\subsubsection{\sffamily Listing}
+\begin{RTLexample}[Clock Position]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_dff] (A) at (0,0) {};
+		\node[rtl_dff, rtl_clock=bottom] (B) at (4,0) {};
+
+		\draw[<-] (A-CLK) -- ++(-0.8,0) node[left] {clk};
+		\draw[<-] (B-CLK) -- ++(0,-0.8) node[below] {clk};
+	\end{tikzpicture}
+\end{RTLexample}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily Enable and Reset Pins}
+
+\subsubsection{\sffamily Description}
+The clocked elements (\texttt{rtl\_dff}, \texttt{rtl\_dff\_inv}, \texttt{rtl\_jk\_ff} and \texttt{rtl\_reg\_clk}) can carry two optional control pins. \texttt{rtl\_enable} adds an \texttt{EN} pin on the left side and \texttt{rtl\_reset} adds an \texttt{RST} pin at the bottom or at the top. Both keys must be given after the element style.
+
+\subsubsection{\sffamily Attributes}
+\begin{center}
+	\begin{tabular}{lp{8cm}}
+		\toprule
+		\textbf{Attribute}            & \textbf{Effect}                                                                                   \\
+		\midrule
+		\texttt{rtl\_enable}          & Adds the \texttt{EN} pin. The element becomes at least 1.6cm wide.                                \\
+		\texttt{rtl\_reset}           & Adds the \texttt{RST} pin at the bottom, or at the top if the clock is at the bottom (\texttt{rtl\_clock=bottom}). The element becomes at least 1.9cm wide. \\
+		\texttt{rtl\_reset=top}       & Adds the \texttt{RST} pin at the top.                                                             \\
+		\texttt{rtl\_reset=bottom}    & Adds the \texttt{RST} pin at the bottom, also next to a bottom clock.                             \\
+		\texttt{rtl\_enable\_at=0.3}  & Moves the \texttt{EN} pin: fraction of the left side, from top (0) to bottom (1). Give it before \texttt{rtl\_enable}. \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+\subsubsection{\sffamily Anchors}
+\begin{itemize}
+	\item \textbf{Custom Anchors}: \texttt{-EN} and \texttt{-RST}.
+	\item \textbf{Note}: On \texttt{rtl\_reg\_clk} the \texttt{EN} pin sits near the top, so that it stays clear of the register name. A reset at the top then moves a little to the right of the centre, clear of the \texttt{EN} label.
+	\item \textbf{Note}: On \texttt{rtl\_jk\_ff} the \texttt{EN} pin sits between \texttt{J} and the clock, and the element becomes at least 2.6cm high.
+	\item \textbf{Note}: If the clock is at the bottom (\texttt{rtl\_clock=bottom}), a plain \texttt{rtl\_reset} moves to the top. With \texttt{rtl\_reset=bottom} the clock sits on the left half of the bottom edge and the reset to its right, and the element becomes at least 2.4cm wide. The order of the attributes does not matter.
+\end{itemize}
+
+\subsubsection{\sffamily Listing}
+\begin{RTLexample}[Enable and Reset]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_dff, rtl_enable, rtl_reset] (FF) at (0,0) {};
+		\node[rtl_reg_clk, rtl_enable, rtl_reset=top] (R) at (6.5,0) {Reg};
+
+		\draw[<-] (FF-D) -- ++(-0.8,0) node[left] {d};
+		\draw[<-] (FF-EN) -- ++(-0.8,0) node[left] {en};
+		\draw[<-] (FF-CLK) -- ++(-0.8,0) node[left] {clk};
+		\draw[<-] (FF-RST) -- ++(0,-0.8) node[below] {rst};
+		\draw[->] (FF-Q) -- ++(0.8,0) node[right] {q};
+
+		\draw[<-] (R-EN) -- ++(-0.8,0) node[left] {en};
+		\draw[<-] (R-CLK) -- ++(-0.8,0) node[left] {clk};
+		\draw[<-] (R-RST) -- ++(0,0.8) node[above] {rst};
+	\end{tikzpicture}
+\end{RTLexample}
+
+\begin{RTLexample}[Reset with a Bottom Clock]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_dff, rtl_clock=bottom, rtl_reset] (A) at (0,0) {};
+		\node[rtl_dff, rtl_clock=bottom, rtl_reset=bottom] (B) at (6,0) {};
+
+		\draw[<-] (A-D) -- ++(-0.8,0) node[left] {d};
+		\draw[<-] (A-CLK) -- ++(0,-0.8) node[below] {clk};
+		\draw[<-] (A-RST) -- ++(0,0.8) node[above] {rst};
+		\draw[->] (A-Q) -- ++(0.8,0) node[right] {q};
+
+		\draw[<-] (B-D) -- ++(-0.8,0) node[left] {d};
+		\draw[<-] (B-CLK) -- ++(0,-0.8) node[below] {clk};
+		\draw[<-] (B-RST) -- ++(0,-0.8) node[below] {rst};
+		\draw[->] (B-Q) -- ++(0.8,0) node[right] {q};
+	\end{tikzpicture}
+\end{RTLexample}

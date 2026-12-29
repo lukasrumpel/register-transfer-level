@@ -69,6 +69,75 @@
 				}
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% clock position: rtl_clock=left (default of the element) or rtl_clock=bottom
+	% must be given after the element style, e.g. \node[rtl_dff, rtl_clock=bottom]
+	% bottom also widens the element to at least 1.6cm so the marker clears the pin labels
+	% together with rtl_reset=bottom the clock moves left and the reset right
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_clock/.is choice,
+	rtl_clock/left/.style={},
+	rtl_clock/bottom/.style={
+			/utils/exec={\pgfmathsetlengthmacro\regtrans@minwidth{max(\pgfkeysvalueof{/pgf/minimum width},1.6cm)}},
+			minimum width/.expanded=\regtrans@minwidth,
+			/utils/exec={\regtrans@clkbottomtrue\regtrans@edgepins},
+			path picture={
+					\path ($(path picture bounding box.south west)!\regtrans@clkatnow!(path picture bounding box.south east)$) coordinate (S);
+					\draw[thick, black, line join=round] ($(S)+(-0.15, 0)$) -- ($(S)+(0, 0.3)$) -- ($(S)+(0.15, 0)$);
+				},
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					($(\regtrans@savednode.south west)!\regtrans@clkatnow!(\regtrans@savednode.south east)$) coordinate (\regtrans@savednode-CLK)
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% optional control pins for clocked elements, given after the element style:
+	%   rtl_enable            : EN pin on the left side, coordinate <node>-EN
+	%   rtl_reset             : RST pin at the bottom,   coordinate <node>-RST
+	%                           (at the top if the clock is at the bottom)
+	%   rtl_reset=top/bottom  : RST pin at the top / at the bottom
+	% rtl_enable widens the element to at least 1.6cm and rtl_reset to at least
+	% 1.9cm, so the labels do not collide
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_pin_min_width/.style={
+			/utils/exec={\pgfmathsetlengthmacro\regtrans@pinminwidth{max(\pgfkeysvalueof{/pgf/minimum width},#1)}},
+			minimum width/.expanded=\regtrans@pinminwidth
+		},
+	% vertical position of the EN pin, as a fraction from top to bottom
+	rtl_enable_at/.store in=\regtrans@enableat,
+	rtl_enable_at=0.47,
+	% least height of the element once it has an EN pin (set by the element)
+	rtl_enable_height/.store in=\regtrans@enableheight,
+	rtl_enable_height=0pt,
+	rtl_enable/.style={
+			rtl_pin_min_width=1.6cm,
+			/utils/exec={\pgfmathsetlengthmacro\regtrans@pinminheight{max(\pgfkeysvalueof{/pgf/minimum height},\regtrans@enableheight)}},
+			minimum height/.expanded=\regtrans@pinminheight,
+			% the pin is drawn after the node options are gone: keep the position
+			/utils/exec={\xdef\regtrans@enableatnow{\regtrans@enableat}\regtrans@enabletrue\regtrans@edgepins},
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					($(\regtrans@savednode.north west)!\regtrans@enableatnow!(\regtrans@savednode.south west)$) coordinate (\regtrans@savednode-EN) node[font=\sffamily\small, anchor=west, inner sep=0pt, xshift=2pt] {EN}
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
+		},
+	% without a value the reset goes to the bottom, or to the top when the
+	% clock is at the bottom (rtl_clock=bottom)
+	rtl_reset/.is choice,
+	rtl_reset/.default=auto,
+	rtl_reset/auto/.style={rtl_reset@pin=1},
+	rtl_reset/bottom/.style={rtl_reset@pin=2},
+	rtl_reset/top/.style={rtl_reset@pin=3},
+	rtl_reset@pin/.style={
+			rtl_pin_min_width=1.9cm,
+			/utils/exec={\def\regtrans@rstmode{#1}\regtrans@edgepins},
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					($(\regtrans@savednode.\regtrans@rstsidenow\space west)!\regtrans@rstatnow!(\regtrans@savednode.\regtrans@rstsidenow\space east)$) coordinate (\regtrans@savednode-RST) node[font=\sffamily\small, anchor=\regtrans@rstsidenow, inner sep=0pt, yshift=\regtrans@rstshiftnow] {RST}
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% base box
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_base_box/.style={
@@ -135,6 +204,9 @@
 			rtl_base_box,
 			minimum width=1.2cm,
 			rtl_has_clock_middle,
+			% EN goes between J and the clock; that needs a taller element
+			rtl_enable_at=0.31,
+			rtl_enable_height=2.6cm,
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
 					($(\regtrans@savednode.north west)!0.15!(\regtrans@savednode.south west)$) coordinate (\regtrans@savednode-J) node[font=\sffamily\large, anchor=west, inner sep=0pt, xshift=2pt] {J}
@@ -151,6 +223,7 @@
 	rtl_reg_clk/.style={
 			rtl_base_box,
 			rtl_has_clock,
+			rtl_enable_at=0.15,
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
 					($(\regtrans@savednode.south west)!0.2!(\regtrans@savednode.north west)$) coordinate (\regtrans@savednode-CLK) node[anchor=east, inner sep=0pt, xshift=2pt] {}
@@ -391,6 +464,42 @@
 		}
 	\coordinate (#2-in) at (#2.west);
 	\coordinate (#2-sel) at (#2.south);
+}
+
+% clock and reset on the top and bottom edges. rtl_clock=bottom and rtl_reset
+% both call this, so the order of the two keys does not matter:
+%   rtl_reset          : bottom centre, or top centre if the clock is at the bottom
+%   rtl_reset=top      : top centre
+%   rtl_reset=bottom   : bottom; next to a bottom clock the two sit side by side
+%                        and the element is at least 2.4cm wide
+% rtl_enable calls it too: a top reset moves right of an EN pin that sits
+% near the top corner (rtl_reg_clk).
+% The results are global because the pins are drawn after the node options
+% are gone. Positions are fractions from the left to the right corner.
+\newif\ifregtrans@clkbottom
+\newif\ifregtrans@enable
+\def\regtrans@rstmode{0}% 0 none, 1 automatic, 2 bottom, 3 top
+\gdef\regtrans@clkatnow{0.5}
+\gdef\regtrans@rstatnow{0.5}
+\gdef\regtrans@rstsidenow{south}
+\gdef\regtrans@rstshiftnow{2pt}
+\newcommand{\regtrans@edgepins}{%
+	\gdef\regtrans@clkatnow{0.5}\gdef\regtrans@rstatnow{0.5}%
+	\gdef\regtrans@rstsidenow{south}\gdef\regtrans@rstshiftnow{2pt}%
+	\ifregtrans@clkbottom
+		\ifnum\regtrans@rstmode=1 \def\regtrans@rstmode{3}\fi
+		\ifnum\regtrans@rstmode=2
+			\gdef\regtrans@clkatnow{0.3}\gdef\regtrans@rstatnow{0.62}%
+			\pgfkeysalso{/tikz/rtl_pin_min_width=2.4cm}%
+		\fi
+	\fi
+	\ifnum\regtrans@rstmode=3
+		\gdef\regtrans@rstsidenow{north}\gdef\regtrans@rstshiftnow{-2pt}%
+		% an EN pin near the top corner: move the reset clear of its label
+		\ifregtrans@enable\ifdim\regtrans@enableat pt<0.3pt
+			\gdef\regtrans@rstatnow{0.62}%
+		\fi\fi
+	\fi
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
