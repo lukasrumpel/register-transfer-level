@@ -26,13 +26,23 @@
 \RequirePackage[european]{circuitikz}
 \RequirePackage{graphicx}
 
-\pgfdeclarelayer{foreground}
-\pgfsetlayers{main,foreground}
-
+% remember the document's layer order: loading the backgrounds library resets it
+\edef\regtrans@layers{\pgf@layerlist}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, shadows, decorations.markings, fit, backgrounds}
+% layers: add background and foreground around a layer order, instead of
+% replacing it. Run now on the remembered order, and again at the start of
+% the document in case the preamble called \pgfsetlayers after this package.
 \pgfdeclarelayer{background}
 \pgfdeclarelayer{foreground}
-\pgfsetlayers{background,main,foreground}
+\newcommand{\regtrans@addlayers}{%
+	\edef\regtrans@tmp{\noexpand\pgfutil@in@{,background,}{,\regtrans@layers,}}\regtrans@tmp
+	\ifpgfutil@in@\else\edef\regtrans@layers{background,\regtrans@layers}\fi
+	\edef\regtrans@tmp{\noexpand\pgfutil@in@{,foreground,}{,\regtrans@layers,}}\regtrans@tmp
+	\ifpgfutil@in@\else\edef\regtrans@layers{\regtrans@layers,foreground}\fi
+	\expandafter\pgfsetlayers\expandafter{\regtrans@layers}%
+}
+\regtrans@addlayers
+\AtBeginDocument{\edef\regtrans@layers{\pgf@layerlist}\regtrans@addlayers}
 
 \tikzset{
 	rtl_width/.style={
