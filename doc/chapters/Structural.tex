@@ -148,10 +148,10 @@
             \midrule
             \texttt{[\#1]} & Optional TikZ draw options for the projection lines (e.g., color, dash pattern). \\
             \texttt{\{\#2\}} & Name of the source node in the overview (e.g., \texttt{DSP\_Core}). \\
-            \texttt{\{\#3\}} & Target coordinate for the center of the detail view (e.g., \texttt{(10,-5)}). \\
+            \texttt{(\#3)} & Target coordinate for the center of the detail view, written \texttt{(10,-5)} as for \texttt{\textbackslash createMux}. The braced form \texttt{\{(10,-5)\}} is also accepted. \\
             \texttt{\{\#4\}} & Reference name for the new detail container. \\
             \texttt{\{\#5\}} & Width of the detail container. \\
-            \texttt{\{\#6\}} & Height of the detail container. \\
+            \texttt{\{\#6\}} & Height of the detail container. The image is scaled to fit inside the container and keeps its proportions. \\
             \texttt{\{\#7\}} & File path to the external PDF or image. \\
             \bottomrule
         \end{tabular}
