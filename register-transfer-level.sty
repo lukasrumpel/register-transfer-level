@@ -355,7 +355,7 @@
 			\ifnum\regtrans@inputcount=1
 				\pgfmathsetmacro{\pos}{0.5}
 			\else
-				\pgfmathsetmacro{\pos}{(-0.1 + (\i-1) / (\regtrans@inputcount-1) ) * 1.2 }
+				\pgfmathsetmacro{\pos}{-0.1 + 1.2 * (\i-1) / (\regtrans@inputcount-1)}
 			\fi
 			\coordinate (#2-in-\i) at ($(#2.north west)!\pos!(#2.south west)$);
 			\node[font=\sffamily\large, anchor=west, inner sep=0pt, xshift=2pt] at (#2-in-\i) {\lbl};
@@ -384,7 +384,7 @@
 			\ifnum\regtrans@outputcount=1
 				\pgfmathsetmacro{\pos}{0.5}
 			\else
-				\pgfmathsetmacro{\pos}{(-0.1 + (\i-1) / (\regtrans@outputcount-1) ) * 1.2 }
+				\pgfmathsetmacro{\pos}{-0.1 + 1.2 * (\i-1) / (\regtrans@outputcount-1)}
 			\fi
 			\coordinate (#2-out-\i) at ($(#2.north east)!\pos!(#2.south east)$);
 			\node[font=\sffamily\large, anchor=east, inner sep=0pt, xshift=-2pt] at (#2-out-\i) {\lbl};
