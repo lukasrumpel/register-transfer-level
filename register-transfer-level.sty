@@ -23,7 +23,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{register-transfer-level}[2026 v1.1 Custom RTL TikZ Library]
 
-\RequirePackage[european]{circuitikz}
+% load circuitikz with the european style, unless the document already
+% loaded it with its own options (a second load would be an option clash)
+\@ifpackageloaded{circuitikz}{}{\RequirePackage[european]{circuitikz}}
 \RequirePackage{graphicx}
 
 \pgfdeclarelayer{foreground}
