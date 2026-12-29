@@ -8,10 +8,8 @@
     parskip=half,
     a4paper,
     headsepline,
-    bibliography=totoc,
     DIV=15,
-    BCOR=1cm,
-    ngerman
+    BCOR=1cm
 ]{scrartcl}
 
 \usepackage[utf8]{inputenc}
@@ -29,16 +27,12 @@
 \usepackage{scrlayer-scrpage}
 \usepackage{framed}
 \usepackage{setspace}
-\usepackage{makeidx}
 \usepackage{longtable}
 \usepackage{booktabs}
-\usepackage{tcolorbox}
 \usepackage[scaled]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage[italic]{mathastext}
 \usepackage[strict]{changepage}
-\usepackage[backend=biber]{biblatex}
-\tcbuselibrary{listings, breakable}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, calc, positioning}
 
@@ -53,7 +47,6 @@
 
 \usepackage[colorlinks=true, linkcolor=main, citecolor=example, urlcolor=alert]{hyperref}
 \geometry{left=2.5cm, textwidth=16cm, marginpar=3cm}
-\makeindex
 
 % ------------------------------------------------------------------------------
 % KOMA-DESIGN (REPLACING TITLESEC)
@@ -94,7 +87,7 @@
 % CUSTOM BLOCKS (ALERT & EXAMPLE)
 % ------------------------------------------------------------------------------
 
-\newtcolorbox{alertblock}[1][Achtung]{
+\newtcolorbox{alertblock}[1][Warning]{
     colback=white,          
     colframe=alert,         
     coltext=textC,          
@@ -105,7 +98,7 @@
     left=1.5mm, right=1.5mm, top=1mm, bottom=1mm
 }
 
-\newtcolorbox{exampleblock}[1][Beispiel]{
+\newtcolorbox{exampleblock}[1][Example]{
     colback=white,
     colframe=example,       
     coltext=textC,          
