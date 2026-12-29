@@ -302,7 +302,7 @@
 			inner sep=2pt
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-	% custom MUX Creation
+	% tri-state buffer - EN label inside, raised toward the enable wire at .north
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_tristate/.style={
 			draw,
@@ -310,11 +310,13 @@
 			regular polygon sides=3,
 			shape border rotate=-90,
 			fill=gray!5,
-			minimum size=0.8cm,
+			minimum size=1.6cm,
 			inner sep=0pt,
 			drop shadow,
-			label={
-					[font=\sffamily\small, inner sep=8pt, yshift=4pt, anchor=north]north:EN
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					($(\regtrans@savednode.center)!0.3!(\regtrans@savednode.north)$) node[font=\sffamily\small, inner sep=0pt] {EN}
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
 				}
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

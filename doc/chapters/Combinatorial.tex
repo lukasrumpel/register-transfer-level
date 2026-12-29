@@ -66,7 +66,7 @@
 \subsection{\sffamily Tri-State Buffer}
 
     \subsubsection{\sffamily Description}
-        The \texttt{rtl\_tristate} element represents a controlled buffer used for bus arbitration. It features a triangular shape with an integrated \texttt{EN} (Enable) label at the top. This element is essential for modeling high-impedance states in shared signal lines.
+        The \texttt{rtl\_tristate} element represents a controlled buffer used for bus arbitration. It features a triangular shape with an integrated \texttt{EN} (Enable) label inside, placed towards the enable input. The default size is 1.6cm; use \texttt{rtl\_size} to change it. This element is essential for modeling high-impedance states in shared signal lines.
 
     \subsubsection{\sffamily Anchors}
         \begin{itemize}
@@ -76,10 +76,10 @@
     \subsubsection{\sffamily Listing}
 \begin{RTLexample}[Tri-State Buffer]
 \begin{tikzpicture}[>=Stealth, thick, scale=0.8]
-    \node[rtl_tristate, rtl_size=2cm] (TS) at (0,0) {};
+    \node[rtl_tristate] (TS) at (0,0) {};
     
     \draw[<-] (TS.west) -- ++(-0.8,0) node[left] {In};
     \draw[->] (TS.east) -- ++(0.8,0) node[right] {Out};
-    \draw[<-] (TS.north) -- ++(0,0.6) node[above] {EN};
+    \draw[<-] (TS.north) -- ++(0,0.6) node[above] {oe};
 \end{tikzpicture}
 \end{RTLexample}
