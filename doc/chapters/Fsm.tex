@@ -1,0 +1,157 @@
+\sectionright{\sffamily Finite State Machines}
+
+The elements of this chapter draw a controller as a state diagram and connect it to a datapath. They do not use the TikZ \texttt{automata} library, so they leave a document's own \texttt{state} or \texttt{initial} styles alone.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily States}
+
+\subsubsection{\sffamily Description}
+The \texttt{rtl\_state} element is a state of a finite state machine, drawn as a circle. \texttt{rtl\_state\_init} marks the reset state with an incoming arrow, and \texttt{rtl\_state\_final} draws a double border. The text of a state may have several lines, for example to list the outputs of a Moore machine.
+
+\subsubsection{\sffamily Attributes}
+\begin{center}
+	\begin{tabular}{lp{8cm}}
+		\toprule
+		\textbf{Attribute}                     & \textbf{Effect}                                                                              \\
+		\midrule
+		\texttt{rtl\_state}                    & A state.                                                                                     \\
+		\texttt{rtl\_state\_init}              & The reset state, with an arrow that comes from the left.                                     \\
+		\texttt{rtl\_state\_init=\{text\}}     & The same, with a text at the start of the arrow.                                             \\
+		\texttt{rtl\_init\_from=top}           & Side the reset arrow comes from: \texttt{left} (default), \texttt{right}, \texttt{top} or \texttt{bottom}. \\
+		\texttt{rtl\_state\_final}             & A final state, e.g. one that is only left by a reset. Most controllers do not need it.       \\
+		\texttt{rtl\_size}                     & Sets the minimum diameter (Default: 1.1cm). Give it after \texttt{rtl\_state}.               \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+\subsubsection{\sffamily Anchors}
+\begin{itemize}
+	\item \textbf{Standard Anchors}: \texttt{north}, \texttt{south}, \texttt{east}, \texttt{west}, and angles such as \texttt{state.30}.
+	\item \textbf{Note}: A state with a long text grows into a large circle. Add \texttt{ellipse}, or \texttt{rectangle, rounded corners}, after \texttt{rtl\_state} for a flatter shape.
+	\item \textbf{Note}: For a reset that enters from farther away, use \texttt{rtl\_state} and draw the arrow yourself: \texttt{\textbackslash draw[rtl\_transition] (0,2) node[above] \{rst\} -- (A);}
+\end{itemize}
+
+\subsubsection{\sffamily Listing}
+\begin{RTLexample}[States]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_state_init=rst] (A) at (0,0) {IDLE};
+		\node[rtl_state] (B) at (3.5,0) {RUN\\en=1};
+		\node[rtl_state_final] (C) at (7,0) {DONE};
+		\node[rtl_state_init, rtl_init_from=top, fill=orange!15] (D) at (10.5,0) {S0};
+		\node[rtl_state, ellipse] (E) at (14,0) {LOAD\\en=1, sel=0};
+	\end{tikzpicture}
+\end{RTLexample}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily Transitions}
+
+\subsubsection{\sffamily Description}
+The \texttt{rtl\_transition} style draws the transitions between states. It is given to a \texttt{\textbackslash path}, and each transition is an \texttt{edge} with a \texttt{node} that holds the condition. The label is placed beside the edge automatically and may have several lines, for example a Mealy label with the condition above the outputs.
+
+\subsubsection{\sffamily Attributes}
+\begin{center}
+	\begin{tabular}{lp{8cm}}
+		\toprule
+		\textbf{Attribute}                 & \textbf{Effect}                                                              \\
+		\midrule
+		\texttt{rtl\_transition}           & Arrow from one state to the next, with a small label beside it.              \\
+		\texttt{bend left}, \texttt{bend right} & On an \texttt{edge}: bends the transition. An angle may be given, e.g. \texttt{bend left=40}. \\
+		\texttt{loop above}                & On an \texttt{edge}: a transition from a state to itself. Also \texttt{below}, \texttt{left}, \texttt{right}. \\
+		\texttt{swap}                      & On a \texttt{node}: moves the label to the other side of the edge.           \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+\subsubsection{\sffamily Listing}
+\begin{RTLexample}[Transitions]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_state_init] (A) at (0,0) {IDLE};
+		\node[rtl_state] (B) at (4,0) {RUN};
+		\node[rtl_state] (C) at (8,0) {DONE};
+
+		\path[rtl_transition]
+		(A) edge node {start} (B)
+		(B) edge[loop above] node {!eq} (B)
+		(B) edge node {eq /\\done=1} (C)
+		(C) edge[bend left=35] node {!start} (A);
+	\end{tikzpicture}
+\end{RTLexample}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily Control and Status Signals}
+
+\subsubsection{\sffamily Description}
+Two line styles set the wires between a controller and a datapath apart from the data wires. The style \texttt{rtl\_control} is for signals from the controller to the datapath, such as enables and selects. \texttt{rtl\_status} is for signals from the datapath back to the controller, such as flags. Both are dashed, carry an arrow tip and use a small font for their labels.
+
+\subsubsection{\sffamily Attributes}
+\begin{center}
+	\begin{tabular}{lp{8cm}}
+		\toprule
+		\textbf{Attribute}       & \textbf{Effect}                                             \\
+		\midrule
+		\texttt{rtl\_control}    & Dashed blue wire with an arrow tip.                         \\
+		\texttt{rtl\_status}     & Dashed red wire with an arrow tip.                          \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+Options given after the style replace its settings, for example \texttt{rtl\_control, solid} or \texttt{rtl\_status, orange}.
+
+\subsubsection{\sffamily Listing}
+\begin{RTLexample}[Control and Status Signals]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_module={Controller}, rtl_width=2.6cm, rtl_height=3.4cm] (C) at (0,0) {};
+		\node[rtl_reg_clk] (R) at (6,0.6) {Reg};
+		\node[rtl_op] (Z) at (6,-1.6) {$=$};
+
+		\draw[rtl_control] (C.east |- R.west) -- node[above] {en} (R.west);
+		\draw[rtl_status] (Z.west) -- node[above] {zero} (C.east |- Z.west);
+	\end{tikzpicture}
+\end{RTLexample}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily Frame}
+
+\subsubsection{\sffamily Description}
+The command \texttt{\textbackslash createFrame} draws a dashed frame around a group of elements, for example around the controller and around the datapath. The frame lies behind the elements. It is a node, so wires can start and end at its anchors.
+
+\subsubsection{\sffamily Syntax}
+\texttt{\textbackslash createFrame[<style>]\{<name>\}\{<elements>\}\{<label>\}}
+
+\subsubsection{\sffamily Parameters}
+\begin{center}
+	\begin{tabular}{lp{9cm}}
+		\toprule
+		\textbf{Parameter} & \textbf{Description}                                                                                   \\
+		\midrule
+		\texttt{[\#1]}     & Optional TikZ styles for the frame, e.g. \texttt{fill=yellow!10} or \texttt{inner sep=20pt}.           \\
+		\texttt{\{\#2\}}   & Name of the frame node.                                                                                \\
+		\texttt{\{\#3\}}   & The elements to enclose, written one after the other: \texttt{(a)(b)(c)}. The parentheses are required, also for a single element. Coordinates are allowed too. \\
+		\texttt{\{\#4\}}   & Label above the frame. It may be empty.                                                                \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+\subsubsection{\sffamily Anchors}
+\begin{itemize}
+	\item \textbf{Standard Anchors}: \texttt{north}, \texttt{south}, \texttt{east}, \texttt{west}, and all corner anchors.
+	\item \textbf{Note}: The frame encloses the listed elements only. Loops, bent transitions and wires are not elements, so they can stick out. Add a coordinate to the list, e.g. \texttt{(a)(b)(0,2)}, or raise \texttt{inner sep} to make room for them.
+	\item \textbf{Note}: Frames can be nested by listing an inner frame like an element. Later frames are drawn over earlier ones, so give only the inner frame a fill, or draw a filled outer frame first and list the elements instead of the inner frame.
+	\item \textbf{Note}: The styles \texttt{rtl\_frame} and \texttt{rtl\_frame\_label} hold the look of the frame and of its label and can be changed with \texttt{\textbackslash tikzset}.
+\end{itemize}
+
+\subsubsection{\sffamily Listing}
+\begin{RTLexample}[Frame]
+	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+		\node[rtl_state_init] (A) at (0,0) {S0};
+		\node[rtl_state] (B) at (3,0) {S1};
+		\path[rtl_transition]
+		(A) edge[bend left] node {go} (B)
+		(B) edge[bend left] node {done} (A);
+		\node[rtl_reg_clk] (R) at (8,0) {Reg};
+
+		\createFrame{fsm}{(A)(B)(0,1.2)(0,-1.2)}{Controller}
+		\createFrame[fill=blue!4]{dp}{(R)}{Datapath}
+
+		\draw[rtl_control] (fsm.east) -- node[above] {en} (R.west);
+	\end{tikzpicture}
+\end{RTLexample}
