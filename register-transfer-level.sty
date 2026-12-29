@@ -239,10 +239,7 @@
 			line width=2,
 			decoration={
 					markings,
-					mark=at position 0.5 with {
-							\node[font=\sffamily\large, sloped, inner sep=0pt] {/};
-							\node[font=\sffamily, below=2pt] {#1};
-						}
+					mark=at position 0.5 with {\regtrans@busmark{#1}}
 				},
 			postaction={decorate}
 		},
@@ -251,10 +248,7 @@
 			line width=2,
 			decoration={
 					markings,
-					mark=at position {#2} with {
-							\node[font=\sffamily\large, sloped, inner sep=0pt] {/};
-							\node[font=\sffamily, below=2pt] {#1};
-						}
+					mark=at position {#2} with {\regtrans@busmark{#1}}
 				},
 			postaction={decorate}
 		},
@@ -333,6 +327,30 @@
 					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
 				}
 		}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% bus marker (internal): slash across the line plus the width label
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The slash is drawn in the frame of the path, so it crosses the line at the
+% same angle in every direction. The label stays upright: below the line on
+% mostly horizontal segments, to the right of it on mostly vertical ones.
+% The marker sits at the middle of the shaft, not counting an arrow tip.
+% #1 {}             : Label (bit width)
+\newcommand{\regtrans@busmark}[1]{%
+	% centre the marker on the visible shaft: move it away from an arrow tip
+	% by half the tip length (3pt + 4.5 line widths, the Stealth default)
+	\pgfmathsetlengthmacro{\regtrans@bustip}{(3pt + 4.5*\the\pgflinewidth)/2}%
+	\ifx\pgf@end@tip@sequence\pgfutil@empty\else\pgftransformxshift{-\regtrans@bustip}\fi
+	\ifx\pgf@start@tip@sequence\pgfutil@empty\else\pgftransformxshift{\regtrans@bustip}\fi
+	\draw[-, solid, line width=0.8pt, line cap=round] (-2.2pt, -4.5pt) -- (2.2pt, 4.5pt);
+	\pgfmathtruncatemacro{\regtrans@bushoriz}{abs(cos(\pgfdecoratedangle)) >= abs(sin(\pgfdecoratedangle))}%
+	\pgftransformresetnontranslations
+	\ifnum\regtrans@bushoriz=1
+		\node[font=\sffamily, anchor=north, inner sep=0pt, yshift=-8pt] {#1};
+	\else
+		\node[font=\sffamily, anchor=west, inner sep=0pt, xshift=8pt] {#1};
+	\fi
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

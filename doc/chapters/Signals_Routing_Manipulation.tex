@@ -34,7 +34,7 @@
     \subsubsection{\sffamily Description}
         To represent multi-bit data paths, \texttt{register-transfer-level} provides the \texttt{rtl\_bus} decoration. Applying this style to a path increases the line width and adds a diagonal slash at the midpoint, accompanied by a label indicating the bus width. 
         
-        A key feature of this decoration is its geometric intelligence: the element automatically calculates the total path length and places the \texttt{/} marker at exactly half the distance (\texttt{pos=0.5}). This ensures that the bus indicator remains perfectly centered, regardless of whether the path is a simple straight line or a complex route with multiple segments (e.g., a Z-route).
+        The marker is placed at the middle of the visible line: half of the path length, moved away from an arrow tip so that it does not collide with it. The slash crosses the line at the same angle in every direction, and the label stays upright: below the line on horizontal segments and to the right of it on vertical ones.
         Alternatively the position of the bus decoration can be set manually by using the \texttt{rtl\_bus\_flex} element.
     \subsubsection{\sffamily Attributes}
     \begin{center}
