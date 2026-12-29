@@ -103,3 +103,40 @@
     \draw[->] (Log.east) -- ++(0.6,0);
 \end{tikzpicture}
 \end{RTLexample}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily Arithmetic Logic Unit (ALU)}
+
+    \subsubsection{\sffamily Description}
+        The \texttt{\textbackslash createAlu} command draws the classic ALU outline: a block with a notch on the input side. The two operands enter on the left, the result leaves on the right and the operation select enters at the bottom. Like \texttt{\textbackslash createMux}, it is a command and not a node style, because it creates named connection points.
+
+    \subsubsection{\sffamily Parameters}
+    \begin{center}
+        \begin{tabular}{lp{8cm}}
+        \toprule
+            \textbf{Argument} & \textbf{Effect} \\
+            \midrule
+            \texttt{[\#1]} & Optional style arguments, e.g. \texttt{rtl\_width} (Default: 2cm), \texttt{rtl\_height} (Default: 3cm), \texttt{fill}, or a relative position such as \texttt{right=1cm of A}. \\
+            \texttt{\{\#2\}} & Name of the ALU. \\
+            \texttt{(\#3)} & Optional coordinate of its center. \\
+            \texttt{\{\#4\}} & Label, e.g. \texttt{ALU}. May be empty. \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \subsubsection{\sffamily Anchors}
+        \begin{itemize}
+            \item \textbf{Custom Anchors}: \texttt{-A} and \texttt{-B} (operand inputs), \texttt{-Y} (result) and \texttt{-OP} (operation select).
+            \item \textbf{Standard Anchors}: The name refers to the rectangle around the outline, so \texttt{north}, \texttt{south}, \texttt{east}, \texttt{west} and relative positioning work as usual.
+        \end{itemize}
+
+    \subsubsection{\sffamily Listing}
+\begin{RTLexample}[ALU]
+\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
+    \createAlu{alu}(0,0){ALU}
+
+    \draw[<-, rtl_bus={32}] (alu-A) -- ++(-1.5,0) node[left] {a};
+    \draw[<-, rtl_bus={32}] (alu-B) -- ++(-1.5,0) node[left] {b};
+    \draw[->, rtl_bus={32}] (alu-Y) -- ++(1.5,0) node[right] {y};
+    \draw[<-, rtl_bus={4}] (alu-OP) -- ++(0,-1) node[below] {op};
+\end{tikzpicture}
+\end{RTLexample}

@@ -188,6 +188,15 @@
 			drop shadow
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% ALU - look of the outline drawn by \createAlu
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_alu/.style={
+			draw,
+			fill=teal!10,
+			line join=round,
+			drop shadow
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% primitive MUX
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_mux/.style={
@@ -391,6 +400,39 @@
 		}
 	\coordinate (#2-in) at (#2.west);
 	\coordinate (#2-sel) at (#2.south);
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ALU creation
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Draws the classic ALU outline: two operand inputs on the notched left
+% side, the result on the right and the operation select at the bottom.
+% Parameters:
+% #1 []             : Style Arguments (rtl_width, rtl_height, fill, positioning, ...)
+% #2 {}             : Name of Node
+% #3 (x,y)          : optional Coordinates
+% #4 {}             : Label
+% Coordinates: #2-A, #2-B (inputs), #2-Y (output), #2-OP (operation select)
+\NewDocumentCommand{\createAlu}{ O{} m d() m }{
+	% invisible node: carries the name, the size and the position
+	\IfNoValueTF{#3}{
+		\node[minimum width=2cm, minimum height=3cm, inner sep=0pt, outer sep=0pt, #1, draw=none, fill=none, path picture={}, general shadow/.style={}] (#2) {};
+	}{
+		\node[minimum width=2cm, minimum height=3cm, inner sep=0pt, outer sep=0pt, #1, draw=none, fill=none, path picture={}, general shadow/.style={}] at (#3) (#2) {};
+	}
+	\draw[rtl_alu, #1, shift={(0,0)}]
+	(#2.north west) --
+	($(#2.north east)!0.25!(#2.south east)$) --
+	($(#2.south east)!0.25!(#2.north east)$) --
+	(#2.south west) --
+	($(#2.south west)!0.38!(#2.north west)$) --
+	($(#2.west)!0.25!(#2.east)$) --
+	($(#2.north west)!0.38!(#2.south west)$) -- cycle;
+	\coordinate (#2-A) at ($(#2.north west)!0.19!(#2.south west)$);
+	\coordinate (#2-B) at ($(#2.south west)!0.19!(#2.north west)$);
+	\coordinate (#2-Y) at (#2.east);
+	\coordinate (#2-OP) at ($(#2.south west)!0.5!($(#2.south east)!0.25!(#2.north east)$)$);
+	\node[font=\sffamily\large, inner sep=0pt] at ($(#2.center)!0.25!(#2.east)$) {#4};
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
