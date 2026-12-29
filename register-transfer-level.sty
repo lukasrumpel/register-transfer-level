@@ -324,10 +324,25 @@
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
 					\pgfextra{
+						% size of the node text, from the distance between the
+						% text anchor (left end of the baseline) and the centre
+						\pgfpointdiff{\pgfpointanchor{\regtrans@savednode}{text}}{\pgfpointanchor{\regtrans@savednode}{center}}
+						\edef\regtrans@cuttextwidth{\the\pgf@x}
+						\edef\regtrans@cutgap{\the\dimexpr\pgf@y+4.5pt\relax}
 						\begin{pgfonlayer}{foreground}
-							\draw[#1, dashed, thick]
-							($(\regtrans@savednode.north)!-0.05!(\regtrans@savednode.south)$)--
-							($(\regtrans@savednode.south)!-0.05!(\regtrans@savednode.north)$);
+							\ifdim\regtrans@cuttextwidth>0.5pt
+								% the node has text: leave a gap so the line does not cross it
+								\draw[#1, dashed, thick]
+								($(\regtrans@savednode.north)!-0.05!(\regtrans@savednode.south)$)--
+								($(\regtrans@savednode.center)+(0pt, \regtrans@cutgap)$);
+								\draw[#1, dashed, thick]
+								($(\regtrans@savednode.center)+(0pt, -\regtrans@cutgap)$)--
+								($(\regtrans@savednode.south)!-0.05!(\regtrans@savednode.north)$);
+							\else
+								\draw[#1, dashed, thick]
+								($(\regtrans@savednode.north)!-0.05!(\regtrans@savednode.south)$)--
+								($(\regtrans@savednode.south)!-0.05!(\regtrans@savednode.north)$);
+							\fi
 						\end{pgfonlayer}
 					}
 					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}

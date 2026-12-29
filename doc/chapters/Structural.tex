@@ -87,7 +87,7 @@
     \subsubsection{\sffamily Description}
         The \texttt{is\_cutset} style is a specialized visual decorator used to mark timing boundaries, pipelining stages, or logic cuts within a diagram. Instead of being a standalone node, it is applied as an attribute to any existing rectangular element (like registers or modules).
         
-        The style automatically draws a dashed vertical line through the center of the component, extending slightly (5\%) beyond the \texttt{north} and \texttt{south} boundaries. By utilizing the \texttt{foreground} PGF layer, the cutset remains clearly visible even when applied to filled or shaded elements.
+        The style automatically draws a dashed vertical line through the center of the component, extending slightly (5\%) beyond the \texttt{north} and \texttt{south} boundaries. If the component has a text label, the line leaves a gap around it, so the label stays readable. By utilizing the \texttt{foreground} PGF layer, the cutset remains clearly visible even when applied to filled or shaded elements.
 
     \subsubsection{\sffamily Attributes}
         The style accepts an optional argument to customize the appearance of the dashed line, such as changing its color or thickness.
