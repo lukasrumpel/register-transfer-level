@@ -290,6 +290,99 @@
 			fill=purple!5
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% finite state machine: states
+	%   rtl_state              : a state
+	%   rtl_state_init         : the reset state, with an incoming arrow
+	%   rtl_state_init={text}  : the same, with a text at the start of the arrow
+	%   rtl_init_from=top      : side the arrow comes from (left, right, top, bottom)
+	%   rtl_state_final        : a state with a double border
+	% The styles do not use the TikZ automata library, so they do not touch a
+	% document's own "state", "initial" or "accepting" styles.
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_state/.style={
+			draw,
+			circle,
+			fill=green!8,
+			minimum size=1.1cm,
+			inner sep=1pt,
+			align=center,
+			font=\sffamily\small,
+			drop shadow
+		},
+	% the arrow is drawn after the node options are gone: keep the side globally;
+	% both keys store it, so their order does not matter
+	rtl_init_from/.is choice,
+	rtl_init_from/left/.code={\def\regtrans@initside{left}\xdef\regtrans@initsidenow{left}},
+	rtl_init_from/right/.code={\def\regtrans@initside{right}\xdef\regtrans@initsidenow{right}},
+	rtl_init_from/top/.code={\def\regtrans@initside{top}\xdef\regtrans@initsidenow{top}},
+	rtl_init_from/bottom/.code={\def\regtrans@initside{bottom}\xdef\regtrans@initsidenow{bottom}},
+	rtl_init_from/above/.style={rtl_init_from=top},
+	rtl_init_from/below/.style={rtl_init_from=bottom},
+	rtl_state_init/.style={
+			rtl_state,
+			/utils/exec={\xdef\regtrans@initsidenow{\regtrans@initside}},
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					% a separate picture element: must not end the path the node sits on.
+					% It goes into TikZ's node box, which is painted after the path, so a
+					% fill of that path does not cover the arrow.
+					\pgfextra{\setbox\tikz@figbox=\hbox{\unhbox\tikz@figbox\pgfinterruptpath\regtrans@initarrow{#1}\endpgfinterruptpath}}
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
+		},
+	rtl_state_init/.default={},
+	rtl_state_final/.style={
+			rtl_state,
+			double,
+			double distance=1.5pt,
+			outer sep=.5\pgflinewidth+.3pt
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% finite state machine: transitions between states
+	% the label of an edge is placed beside it automatically
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_transition/.style={
+			->,
+			auto,
+			align=center,
+			font=\sffamily\scriptsize
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% wires between a controller and a datapath
+	% rtl_control : controller -> datapath (e.g. enable, select)
+	% rtl_status  : datapath -> controller (e.g. flags)
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_control/.style={
+			->,
+			densely dashed,
+			blue!75!black,
+			font=\sffamily\scriptsize
+		},
+	rtl_status/.style={
+			->,
+			densely dashed,
+			red!75!black,
+			font=\sffamily\scriptsize
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% frame around a group of elements, see \createFrame
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_frame/.style={
+			draw,
+			dashed,
+			gray,
+			rounded corners,
+			inner sep=12pt
+		},
+	rtl_frame_label/.style={
+			font=\sffamily,
+			gray
+		},
+	rtl_state_init_text/.style={
+			font=\sffamily\scriptsize,
+			inner sep=2pt
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% signal manipulation
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_sigmanip/.style={
@@ -403,6 +496,57 @@
 % #4 {}             : Destination
 \NewDocumentCommand{\routeZ}{ O{} m m m }{
 	\draw[#1] (#2) -- ++(#3, 0) |- (#4)
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% frame around a group of elements
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Draws a dashed frame around the given elements, e.g. to mark the controller
+% and the datapath of a design. The frame is a node, so its anchors can be used.
+% #1 []             : Style Arguments for the frame (optional)
+% #2 {}             : Name of the frame node
+% #3 {}             : Elements to enclose, e.g. (a)(b)(c)
+% #4 {}             : Label above the frame (may be empty)
+\NewDocumentCommand{\createFrame}{ O{} m m m }{
+	\begin{pgfonlayer}{background}
+		\if\relax\detokenize{#4}\relax
+			\node[rtl_frame, fit={#3}, #1] (#2) {};
+		\else
+			\node[rtl_frame, fit={#3}, label={[rtl_frame_label]above:{#4}}, #1] (#2) {};
+		\fi
+	\end{pgfonlayer}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% reset arrow of rtl_state_init (internal)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% #1 {}             : Text at the start of the arrow
+\def\regtrans@initside{left}
+\newcommand{\regtrans@initarrow}[1]{%
+	\def\regtrans@tmp{left}\ifx\regtrans@initsidenow\regtrans@tmp
+		\regtrans@initdraw{west}{east}{#1}%
+	\fi
+	\def\regtrans@tmp{right}\ifx\regtrans@initsidenow\regtrans@tmp
+		\regtrans@initdraw{east}{west}{#1}%
+	\fi
+	\def\regtrans@tmp{top}\ifx\regtrans@initsidenow\regtrans@tmp
+		\regtrans@initdraw{north}{south}{#1}%
+	\fi
+	\def\regtrans@tmp{bottom}\ifx\regtrans@initsidenow\regtrans@tmp
+		\regtrans@initdraw{south}{north}{#1}%
+	\fi
+}
+% #1 {}             : Anchor of the state the arrow points to
+% #2 {}             : Anchor of the text
+% #3 {}             : Text
+% The start is measured from the state itself (0.6cm outwards on the line from
+% its centre through the anchor), so it is right in rotated or mirrored scopes.
+\newcommand{\regtrans@initdraw}[3]{%
+	\if\relax\detokenize{#3}\relax
+		\draw[->, solid] ($(\regtrans@savednode.#1)!-0.6cm!(\regtrans@savednode.center)$) -- (\regtrans@savednode.#1);
+	\else
+		\draw[->, solid] ($(\regtrans@savednode.#1)!-0.6cm!(\regtrans@savednode.center)$) node[rtl_state_init_text, anchor=#2] {#3} -- (\regtrans@savednode.#1);
+	\fi
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
